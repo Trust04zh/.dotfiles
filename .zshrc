@@ -273,7 +273,7 @@ fi
 #     . /etc/zsh_command_not_found
 # fi
 
-export PATH="${PATH:+${PATH}:}$HOME/.local/bin"  # postfix form
+# export PATH="${PATH:+${PATH}:}$HOME/.local/bin"  # postfix form
 export PATH="$HOME/.local/bin${PATH:+:${PATH}}"
 export PATH="$HOME/.fzf/bin${PATH:+:${PATH}}"
 
