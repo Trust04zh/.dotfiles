@@ -3,9 +3,10 @@ set -x
 
 mv ~/.zshrc ~/.zshrc.bak
 mv ~/.tmux.conf ~/.tmux.conf.bak
-# ln -sf "~/.dotfiles/.zshrc" ~/.zshrc  # not work in case kanidm
-ln -sf "$(realpath ~)/.dotfiles/.zshrc" ~/.zshrc
-ln -sf "$(realpath ~)/.dotfiles/.tmux.conf" ~/.tmux.conf
+# ln -sf "~/.dotfiles/.zshrc" ~/.zshrc  # not ok, ~ not expands
+ln -sf ~/.dotfiles/.zshrc ~/.zshrc  # ok
+ln -sf "$HOME/.dotfiles/.zshrc" ~/.zshrc
+ln -sf "$HOME/.dotfiles/.tmux.conf" ~/.tmux.conf
 
 sudo apt update
 sudo apt install -y git tmux zsh
