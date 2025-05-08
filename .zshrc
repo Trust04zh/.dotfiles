@@ -2,8 +2,6 @@
 # ~/.zshrc file for zsh interactive shells.
 # see /usr/share/doc/zsh/examples/zshrc for examples
 
-export HOME=$(realpath $HOME)  # make kanidm happy
-
 setopt autocd              # change directory just by typing its name
 #setopt correct            # auto correct mistakes
 setopt interactivecomments # allow comments in interactive mode
@@ -274,9 +272,9 @@ fi
 #     . /etc/zsh_command_not_found
 # fi
 
-export PATH="${PATH:+${PATH}:}~/.local/bin"  # postfix form
-export PATH="$(realpath ~)/.local/bin${PATH:+:${PATH}}"
-export PATH="$(realpath ~)/.fzf/bin${PATH:+:${PATH}}"
+export PATH="${PATH:+${PATH}:}$HOME/.local/bin"  # postfix form
+export PATH="$HOME/.local/bin${PATH:+:${PATH}}"
+export PATH="$HOME/.fzf/bin${PATH:+:${PATH}}"
 
 eval "$(zoxide init zsh --cmd zo)"
 
