@@ -57,6 +57,7 @@ zstyle ':completion:*:kill:*' command 'ps -u $USER -o pid,%cpu,tty,cputime,cmd'
 HISTFILE=~/.zsh_history
 HISTSIZE=10000
 SAVEHIST=5000
+setopt append_history
 setopt extended_history
 setopt hist_expire_dups_first # delete duplicates first when HISTFILE size exceeds HISTSIZE
 setopt hist_ignore_dups       # ignore duplicated commands history list
@@ -283,3 +284,5 @@ eval "$(zoxide init zsh --cmd zo)"
 
 autoload -U select-word-style
 select-word-style normal
+
+alias coda="${VSCODE_GIT_ASKPASS_NODE%/*}/bin/remote-cli/code"
