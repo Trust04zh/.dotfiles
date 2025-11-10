@@ -398,7 +398,7 @@ alias coda="${VSCODE_GIT_ASKPASS_NODE%/*}/bin/remote-cli/code"
 # ============================================================================
 
 # Source local configuration file
-[ -f "$HOME/.zsh.local" ] && source "$HOME/.zsh.local"
+[ -f "$HOME/.zshrc.local" ] && source "$HOME/.zshrc.local"
 
 # Source all configuration files in .zsh.d directory
 if [ -d "$HOME/.zsh.d" ]; then
