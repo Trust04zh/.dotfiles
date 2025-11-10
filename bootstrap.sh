@@ -23,7 +23,7 @@ XDG_STATE_HOME="${XDG_STATE_HOME:-$HOME/.local/state}"
 XDG_CACHE_HOME="${XDG_CACHE_HOME:-$HOME/.cache}"
 
 # Required packages
-REQUIRED_PACKAGES=("git" "tmux" "zsh" "rsync")
+REQUIRED_PACKAGES=("git" "tmux" "zsh" "command-not-found")
 
 # ============================================================================
 # Helper Functions

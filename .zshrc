@@ -393,6 +393,24 @@ export PATH="$HOME/.local/bin${PATH:+:${PATH}}"
 # vscode-server
 alias coda="${VSCODE_GIT_ASKPASS_NODE%/*}/bin/remote-cli/code"
 
+# ============================================================================
+# LOCAL CONFIGURATION
+# ============================================================================
+
+# Source local configuration file
+[ -f "$HOME/.zsh.local" ] && source "$HOME/.zsh.local"
+
+# Source all configuration files in .zsh.d directory
+if [ -d "$HOME/.zsh.d" ]; then
+    for config in "$HOME/.zsh.d"/*.zsh(N); do
+        source "$config"
+    done
+fi
+
+# ============================================================================
+# FINALIZATION
+# ============================================================================
+
 # this deduplicates $PATH, only the first occurrence is reserved
 # better be sourced at the very end
 typeset -U path
