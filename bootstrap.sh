@@ -23,7 +23,10 @@ XDG_STATE_HOME="${XDG_STATE_HOME:-$HOME/.local/state}"
 XDG_CACHE_HOME="${XDG_CACHE_HOME:-$HOME/.cache}"
 
 # Required packages
-REQUIRED_PACKAGES=("git" "tmux" "zsh" "command-not-found")
+REQUIRED_PACKAGES=("git" "tmux" "zsh")
+
+# Optional packages
+OPTIONAL_PACKAGES=("command-not-found")
 
 # ============================================================================
 # Helper Functions
@@ -93,6 +96,17 @@ check_packages() {
         else
             print_warning "$pkg is NOT installed"
             missing_packages+=("$pkg")
+        fi
+    done
+
+    echo ""
+
+    # Check optional packages
+    for pkg in "${OPTIONAL_PACKAGES[@]}"; do
+        if command_exists "$pkg"; then
+            print_success "$pkg is installed (optional)"
+        else
+            print_warning "$pkg is NOT installed (optional)"
         fi
     done
 
