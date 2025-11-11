@@ -218,6 +218,17 @@ install_fzf() {
     print_header "Installing fzf"
 
     local fzf_dir="$XDG_DATA_HOME/fzf"
+    local user_fzf_bin="$fzf_dir/bin/fzf"
+
+    # Check if system fzf exists (excluding user's own fzf)
+    if command_exists fzf; then
+        local existing_fzf=$(command -v fzf)
+        if [ "$existing_fzf" != "$user_fzf_bin" ]; then
+            print_warning "System fzf found at: $existing_fzf"
+            print_warning "User fzf will be installed but may not take priority in PATH"
+            echo ""
+        fi
+    fi
 
     if [ -d "$fzf_dir" ]; then
         print_info "fzf directory exists, pulling latest changes"
@@ -227,7 +238,7 @@ install_fzf() {
         git clone --depth 1 https://github.com/junegunn/fzf.git "$fzf_dir"
     fi
 
-    print_info "Installing fzf binary"
+    print_info "Preparing fzf binary"
     "$fzf_dir/install" --bin
 
     print_info "Installing fzf shell integration"
