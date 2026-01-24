@@ -41,8 +41,8 @@ setopt hist_expire_dups_first # delete duplicates first when HISTFILE size excee
 setopt hist_ignore_dups       # ignore duplicated commands history list
 setopt hist_ignore_space      # ignore commands that start with space
 setopt hist_verify            # show command with history expansion to user before running it
-# setopt inc_append_history
-# setopt share_history         # share command history data
+setopt inc_append_history
+unsetopt share_history         # do not share command history data
 
 # # force zsh to show the complete history
 # alias history="history 0"
@@ -69,8 +69,8 @@ beginning-or-end-of-buffer() {
   local hno=$HISTNO
   if [[ ( "${LBUFFER[-1]}" == $'\n' && "${WIDGET}" == beginning-of* )\
      || ( "${RBUFFER[1]}" == $'\n' && "${WIDGET}" == end-of* ) ]]; then
-    # zle .${WIDGET:s/buffer/buffer-or-history/} "$@"
-    true
+    zle .${WIDGET:s/buffer/buffer-or-history/} "$@"
+    # true
   else
     zle .${WIDGET:s/buffer/line/} "$@"
     if (( HISTNO != hno )); then
@@ -392,6 +392,9 @@ export PATH="$HOME/.local/bin${PATH:+:${PATH}}"
 
 # vscode-server
 alias coda="${VSCODE_GIT_ASKPASS_NODE%/*}/bin/remote-cli/code"
+
+# refresh history
+alias hr='fc -RI'
 
 # ============================================================================
 # LOCAL CONFIGURATION
