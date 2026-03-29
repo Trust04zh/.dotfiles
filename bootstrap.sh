@@ -25,9 +25,6 @@ XDG_CACHE_HOME="${XDG_CACHE_HOME:-$HOME/.cache}"
 # Required packages
 REQUIRED_PACKAGES=("git" "tmux" "zsh")
 
-# Optional packages
-OPTIONAL_PACKAGES=("command-not-found")
-
 # ============================================================================
 # Helper Functions
 # ============================================================================
@@ -65,11 +62,41 @@ has_sudo() {
     sudo -n true 2>/dev/null
 }
 
+require_sudo() {
+    if ! has_sudo; then
+        print_error "This bootstrap script requires passwordless sudo privileges."
+        print_error "Please configure sudo access before running it."
+        exit 1
+    fi
+}
+
 # Detect OS family
 detect_os() {
     if [ -f /etc/os-release ]; then
+        local os_id os_like
+        os_id=""
+        os_like=""
+
+        # shellcheck disable=SC1091
         . /etc/os-release
-        echo "$ID"
+
+        os_id="${ID:-}"
+        os_like="${ID_LIKE:-}"
+
+        case " ${os_id} ${os_like} " in
+            *" debian "*|*" ubuntu "*)
+                echo "debian"
+                ;;
+            *" arch "*|*" manjaro "*)
+                echo "arch"
+                ;;
+            *" alpine "*)
+                echo "alpine"
+                ;;
+            *)
+                echo "${os_id:-unknown}"
+                ;;
+        esac
     elif [ -f /etc/debian_version ]; then
         echo "debian"
     elif [ -f /etc/arch-release ]; then
@@ -85,6 +112,33 @@ detect_os() {
 # Package Installation
 # ============================================================================
 
+update_system() {
+    local os_type=$(detect_os)
+
+    print_header "Updating System"
+
+    case "$os_type" in
+        debian)
+            print_info "Detected Debian/Ubuntu"
+            sudo apt update
+            ;;
+        arch)
+            print_info "Detected Arch Linux"
+            sudo pacman -Syu --noconfirm
+            ;;
+        alpine)
+            print_info "Detected Alpine Linux"
+            print_info "Skipping system update on Alpine"
+            ;;
+        *)
+            print_error "Unknown OS. Please update the system manually."
+            return 1
+            ;;
+    esac
+
+    print_success "System update completed"
+}
+
 check_packages() {
     print_header "Checking Required Packages"
 
@@ -96,17 +150,6 @@ check_packages() {
         else
             print_warning "$pkg is NOT installed"
             missing_packages+=("$pkg")
-        fi
-    done
-
-    echo ""
-
-    # Check optional packages
-    for pkg in "${OPTIONAL_PACKAGES[@]}"; do
-        if command_exists "$pkg"; then
-            print_success "$pkg is installed (optional)"
-        else
-            print_warning "$pkg is NOT installed (optional)"
         fi
     done
 
@@ -126,21 +169,14 @@ install_packages() {
 
     print_header "Installing Required Packages"
 
-    if ! has_sudo; then
-        print_error "No sudo privileges. Please install packages manually:"
-        echo "  Required: ${REQUIRED_PACKAGES[*]}"
-        return 1
-    fi
-
     case "$os_type" in
-        debian|ubuntu)
+        debian)
             print_info "Detected Debian/Ubuntu"
-            sudo apt update
             sudo apt install -y "${REQUIRED_PACKAGES[@]}"
             ;;
-        arch|manjaro)
+        arch)
             print_info "Detected Arch Linux"
-            sudo pacman -Sy --noconfirm "${REQUIRED_PACKAGES[@]}"
+            sudo pacman -S --needed --noconfirm "${REQUIRED_PACKAGES[@]}"
             ;;
         alpine)
             print_info "Detected Alpine Linux"
@@ -348,6 +384,17 @@ main() {
         print_info "Aborted by user"
         exit 0
     fi
+    echo ""
+
+    # Bootstrap requires sudo for system update and package installation
+    require_sudo
+    echo ""
+
+    # Update package metadata / system packages
+    update_system || {
+        print_error "Failed to update the system"
+        exit 1
+    }
     echo ""
 
     # Check and install packages

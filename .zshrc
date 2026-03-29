@@ -137,9 +137,9 @@ TIMEFMT=$'\nreal\t%E\nuser\t%U\nsys\t%S\ncpu\t%P'
 # make less more friendly for non-text input files, see lesspipe(1)
 #[ -x /usr/bin/lesspipe ] && eval "$(SHELL=/bin/sh lesspipe)"
 
-# set variable identifying the chroot you work in (used in the prompt below)
-if [ -z "${debian_chroot:-}" ] && [ -r /etc/debian_chroot ]; then
-    debian_chroot=$(cat /etc/debian_chroot)
+# set variable identifying the current chroot if one is exposed by the system
+if [ -z "${shell_chroot:-}" ] && [ -r /etc/debian_chroot ]; then
+    shell_chroot=$(< /etc/debian_chroot)
 fi
 
 # enable git vcs info
@@ -219,7 +219,7 @@ if [ "$color_prompt" = yes ]; then
 
     configure_prompt
 else
-    PROMPT='${debian_chroot:+($debian_chroot)}${CONDA_DEFAULT_ENV:+($CONDA_DEFAULT_ENV)}%n@%m:%~%(#.#.$) '
+    PROMPT='${shell_chroot:+($shell_chroot)}${CONDA_DEFAULT_ENV:+($CONDA_DEFAULT_ENV)}%n@%m:%~%(#.#.$) '
 fi
 unset color_prompt force_color_prompt
 
@@ -247,7 +247,7 @@ esac
 precmd() {
     # Dynamically update environment indicators for prompt
     # These are recalculated on every prompt to reflect current environment state
-    _prompt_chroot="${debian_chroot:+($debian_chroot)}"
+    _prompt_chroot="${shell_chroot:+($shell_chroot)}"
     _prompt_conda="${CONDA_DEFAULT_ENV:+($CONDA_DEFAULT_ENV)}"
     _prompt_venv="${VIRTUAL_ENV:+(${VIRTUAL_ENV_PROMPT:-$(basename $VIRTUAL_ENV)})}"
 
@@ -316,10 +316,17 @@ if [ -f "$XDG_DATA_HOME/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh"
     ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=244'
 fi
 
-# enable command-not-found if installed
-if [ -f /etc/zsh_command_not_found ]; then
-    . /etc/zsh_command_not_found
-fi
+# enable command-not-found integration if the distro provides it
+for command_not_found_script in \
+    /etc/zsh_command_not_found \
+    /usr/share/doc/pkgfile/command-not-found.zsh
+do
+    if [ -f "$command_not_found_script" ]; then
+        . "$command_not_found_script"
+        break
+    fi
+done
+unset command_not_found_script
 
 # enable syntax-highlighting
 # this better be sourced at the very end to work properly
